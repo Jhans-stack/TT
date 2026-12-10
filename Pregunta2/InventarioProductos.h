@@ -16,7 +16,7 @@ public:
     }
 
     bool insertarPrecio(float precio) {
-        precio = round(precio * 100.0f) / 100.0f;
+        precio = round(precio * 100) / 100;
         if (precio < 1.00f || precio > 9999.99f)
             return false;
         arbol->insertar(precio);
@@ -28,6 +28,6 @@ public:
     }
 
     void mostrarPrecios() {
-        arbol->mostrarInorden();
+        arbol->mostrarPrecios();
     }
 };

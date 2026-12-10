@@ -2,71 +2,97 @@
 #include <iostream>
 using namespace std;
 
-template <typename T>
+template <class T>
+class NodoPrecio {
+private:
+    T valor;
+    NodoPrecio<T>* izq;
+    NodoPrecio<T>* der;
+
+public:
+    NodoPrecio(T valor) {
+        this->valor = valor;
+        izq = NULL;
+        der = NULL;
+    }
+
+    T getValor() const { return valor; }
+    NodoPrecio<T>* getIzq() const { return izq; }
+    NodoPrecio<T>* getDer() const { return der; }
+
+    void setIzq(NodoPrecio<T>* izq) { this->izq = izq; }
+    void setDer(NodoPrecio<T>* der) { this->der = der; }
+};
+
+template <class T>
 class ArbolPrecios {
 private:
-    struct Nodo {
-        T valor;
-        Nodo* izq;
-        Nodo* der;
-        Nodo(T v) : valor(v), izq(nullptr), der(nullptr) {}
-    };
-    Nodo* raiz;
+    NodoPrecio<T>* raiz;
 
-    Nodo* insertarNodo(Nodo* nodo, T valor) {
-        if (nodo == nullptr) return new Nodo(valor);
-        if (valor < nodo->valor) nodo->izq = insertarNodo(nodo->izq, valor);
-        else if (valor > nodo->valor) nodo->der = insertarNodo(nodo->der, valor);
+    NodoPrecio<T>* insertar(NodoPrecio<T>* nodo, T valor) {
+        if (nodo == NULL)
+            return new NodoPrecio<T>(valor);
+        if (valor < nodo->getValor())
+            nodo->setIzq(insertar(nodo->getIzq(), valor));
+        else if (valor > nodo->getValor())
+            nodo->setDer(insertar(nodo->getDer(), valor));
         return nodo;
     }
 
-    void sumarRango(Nodo* nodo, T minimo, T maximo, T& suma, int& cantidad) {
-        if (nodo == nullptr) return;
-        if (nodo->valor >= minimo && nodo->valor <= maximo) {
-            suma = suma + nodo->valor;
+    void sumarRango(NodoPrecio<T>* nodo, T minimo, T maximo, T& suma, int& cantidad) {
+        if (nodo == NULL)
+            return;
+        T valor = nodo->getValor();
+        if (valor >= minimo && valor <= maximo) {
+            suma = suma + valor;
             cantidad++;
         }
-        if (minimo < nodo->valor)
-            sumarRango(nodo->izq, minimo, maximo, suma, cantidad);
-        if (maximo > nodo->valor)
-            sumarRango(nodo->der, minimo, maximo, suma, cantidad);
+        if (minimo < valor)
+            sumarRango(nodo->getIzq(), minimo, maximo, suma, cantidad);
+        if (maximo > valor)
+            sumarRango(nodo->getDer(), minimo, maximo, suma, cantidad);
     }
 
-    void mostrarInordenNodo(Nodo* nodo) {
-        if (nodo == nullptr) return;
-        mostrarInordenNodo(nodo->izq);
-        cout << nodo->valor << " ";
-        mostrarInordenNodo(nodo->der);
+    void mostrar(NodoPrecio<T>* nodo) {
+        if (nodo == NULL)
+            return;
+        mostrar(nodo->getIzq());
+        cout << nodo->getValor() << " ";
+        mostrar(nodo->getDer());
     }
 
-    void liberarNodo(Nodo* nodo) {
-        if (nodo == nullptr) return;
-        liberarNodo(nodo->izq);
-        liberarNodo(nodo->der);
+    void liberar(NodoPrecio<T>* nodo) {
+        if (nodo == NULL)
+            return;
+        liberar(nodo->getIzq());
+        liberar(nodo->getDer());
         delete nodo;
     }
 
 public:
-    ArbolPrecios() : raiz(nullptr) {}
+    ArbolPrecios() {
+        raiz = NULL;
+    }
 
     ~ArbolPrecios() {
-        liberarNodo(raiz);
+        liberar(raiz);
     }
 
     void insertar(T valor) {
-        raiz = insertarNodo(raiz, valor);
+        raiz = insertar(raiz, valor);
     }
 
     T promedioIntervalo(T minimo, T maximo) {
         T suma = 0;
         int cantidad = 0;
         sumarRango(raiz, minimo, maximo, suma, cantidad);
-        if (cantidad == 0) return 0;
+        if (cantidad == 0)
+            return 0;
         return suma / cantidad;
     }
 
-    void mostrarInorden() {
-        mostrarInordenNodo(raiz);
+    void mostrarPrecios() {
+        mostrar(raiz);
         cout << endl;
     }
 };

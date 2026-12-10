@@ -6,22 +6,6 @@ template <class T>
 class OrdenamientoMergeModificado {
 private:
     long comparaciones;
-    static const int UMBRAL = 12;
-
-    void insercionDirecta(vector<T*>& a, int ini, int fin) {
-        for (int i = ini + 1; i <= fin; i++) {
-            T* actual = a[i];
-            int j = i - 1;
-            while (j >= ini && actual->esMenorQue(a[j])) {
-                comparaciones++;
-                a[j + 1] = a[j];
-                j--;
-            }
-            if (j >= ini)
-                comparaciones++;
-            a[j + 1] = actual;
-        }
-    }
 
     void mezclarMitades(vector<T*>& a, int ini, int medio, int fin) {
         vector<T*> aux;
@@ -51,13 +35,14 @@ private:
     }
 
     void dividirYOrdenar(vector<T*>& a, int ini, int fin) {
-        if (fin - ini + 1 <= UMBRAL) {
-            insercionDirecta(a, ini, fin);
+        if (ini >= fin)
             return;
-        }
         int medio = (ini + fin) / 2;
         dividirYOrdenar(a, ini, medio);
         dividirYOrdenar(a, medio + 1, fin);
+        comparaciones++;
+        if (!a[medio + 1]->esMenorQue(a[medio]))
+            return;
         mezclarMitades(a, ini, medio, fin);
     }
 
